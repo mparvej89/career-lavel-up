@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public Career Cards
+    match /cards/{cardId} {
+      // Anyone can view a generated career card
+      allow read: if true;
+
+      // Allow public creation of valid career cards
+      allow create: if request.resource.data.name is string
+                    && request.resource.data.name.size() >= 2
+                    && request.resource.data.name.size() <= 80
+                    && request.resource.data.status == 'pending';
+
+      // Allow client increment of views and shares
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasAny(['views', 'shares']);
+
+      // Disallow client deletion
+      allow delete: if false;
+    }
+
+    // Career Profiles (Indexed by mobileHash)
+    match /careerProfiles/{mobileHash} {
+      // Allow read by specific mobileHash (no collection-wide list queries)
+      allow get: if true;
+      allow list: if false;
+
+      // Profile mutations managed via Cloud Functions / Admin SDK
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

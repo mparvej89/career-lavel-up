@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{NAME}} - Career Level Up</title>
+  <!-- INJECT_STYLES -->
+</head>
+<body class="{{DENSITY_CLASS}}">
+  <div class="cyber-grid"></div>
+
+  <div class="card-container">
+    <!-- Top Header -->
+    <header class="card-header">
+      <div class="brand-pill">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-text">CAREER LEVEL UP</span>
+      </div>
+
+      <h1 class="user-name">{{NAME}}</h1>
+      {{HEADLINE_HTML}}
+
+      <div class="journey-badge-row">
+        <span class="journey-subtitle">MY CAREER JOURNEY</span>
+        <span class="total-levels-badge">{{LEVELS_COUNT}} LEVELS UNLOCKED</span>
+      </div>
+    </header>
+
+    <!-- Progression Timeline -->
+    <main class="timeline-section">
+      <div class="timeline-line"></div>
+      {{LEVELS_HTML}}
+    </main>
+
+    <!-- Abilities Unlocked Section -->
+    <section class="abilities-section">
+      <div class="abilities-header">⚡ ABILITIES UNLOCKED</div>
+      <div class="abilities-grid">
+        {{ABILITIES_HTML}}
+      </div>
+    </section>
+
+    <!-- Bottom Footer / Watermark -->
+    <footer class="card-footer">
+      <span class="watermark-text">Made with Career Level Up</span>
+      <span class="brand-url">careerlevelup.web.app</span>
+    </footer>
+  </div>
+</body>
+</html>

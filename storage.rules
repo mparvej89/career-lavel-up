@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Generated career progression cards are publicly viewable
+    match /cards/{allPaths=**} {
+      allow read: if true;
+      allow write: if false; // Only Cloud Functions Admin SDK can write
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

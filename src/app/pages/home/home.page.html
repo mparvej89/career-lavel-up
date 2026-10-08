@@ -1,0 +1,175 @@
+<ion-content [fullscreen]="true" class="home-content">
+  <div class="hero-background-glow"></div>
+  
+  <div class="app-container">
+    <!-- Brand Header -->
+    <header class="brand-header">
+      <div class="brand-badge">
+        <span class="sparkle">⚡</span>
+        <span class="brand-title">CAREER LEVEL UP</span>
+      </div>
+    </header>
+
+    <!-- Main Hero -->
+    <section class="hero-section">
+      <h1 class="hero-heading">
+        Level Up <br />
+        <span class="gradient-text">Your Career</span>
+      </h1>
+      
+      <p class="hero-subheading">
+        Turn your journey into a story worth sharing. Whether you are a student, professional, freelancer, or founder, generate your custom RPG progression card and showcase your unlocked abilities.
+      </p>
+
+      <div class="hero-cta-wrapper">
+        <div class="hero-buttons-row">
+          <a routerLink="/create" class="btn-level-up hero-btn">
+            <span>Create My Career Card</span>
+            <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+
+          <a routerLink="/create" class="btn-secondary-action hero-cv-btn">
+            <span>📄 Upload CV to Auto-Generate</span>
+          </a>
+        </div>
+        <p class="no-login-badge">✨ 100% Free • No Account Needed • Instant Share</p>
+      </div>
+    </section>
+
+    <!-- 3D Card Deck Carousel of Recent Career Cards -->
+    <section class="card-preview-section">
+      <!-- Section Header with Slider Navigation -->
+      <div class="showcase-header-row">
+        <div class="showcase-title-wrap">
+          <span class="pulse-indicator"></span>
+          <span class="showcase-badge">RECENT EXPLORERS</span>
+        </div>
+
+        <div class="slider-nav-arrows">
+          <button type="button" class="btn-slider-arrow" (click)="prevSlide()" aria-label="Previous Card">
+            ‹
+          </button>
+          <button type="button" class="btn-slider-arrow" (click)="nextSlide()" aria-label="Next Card">
+            ›
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Coverflow Stage Carousel -->
+      <div
+        class="carousel-3d-stage"
+        (mouseenter)="stopAutoSlide()"
+        (mouseleave)="startAutoSlide()"
+        (touchstart)="onTouchStart($event)"
+        (touchend)="onTouchEnd($event)"
+      >
+        <div
+          *ngFor="let item of cards; let i = index"
+          class="carousel-3d-card"
+          [ngClass]="getCardPositionClass(i)"
+          (click)="onCardClick(i)"
+        >
+          <div class="preview-card glass-panel-glow">
+            <div class="card-top-bar">
+              <span class="card-brand-tag">CAREER LEVEL UP</span>
+              <span class="live-badge">LEVEL {{ (item.milestones ? item.milestones.length : 1) < 10 ? '0' + (item.milestones ? item.milestones.length : 1) : (item.milestones ? item.milestones.length : 1) }}</span>
+            </div>
+
+            <div class="card-character-info">
+              <div class="avatar-circle">
+                <span>{{ (item.name ? item.name.charAt(0).toUpperCase() : '⚡') }}</span>
+              </div>
+              <div class="character-text">
+                <h3 class="preview-name">{{ item.name }}</h3>
+                <p class="preview-subtitle">{{ (item.headline || (item.userType | uppercase)) }}</p>
+              </div>
+            </div>
+
+            <div class="preview-timeline">
+              <div *ngFor="let m of item.milestones; let mIdx = index" class="preview-level-item">
+                <div class="preview-bullet" [class.active]="mIdx === item.milestones.length - 1"></div>
+                <div class="preview-level-body">
+                  <div class="level-header-row">
+                    <span class="level-badge">LVL {{ (mIdx + 1) < 10 ? '0' + (mIdx + 1) : (mIdx + 1) }}</span>
+                    <span class="level-years">{{ m.year }}</span>
+                  </div>
+                  <h4 class="level-role">{{ m.title }}</h4>
+                  <p *ngIf="m.organization" class="level-company">{{ m.organization }}</p>
+                  <p class="level-achievement">✓ {{ m.description }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Abilities Unlocked -->
+            <div class="preview-abilities" *ngIf="item.skills && item.skills.length > 0">
+              <div class="abilities-title">ABILITIES UNLOCKED</div>
+              <div class="ability-tags">
+                <span *ngFor="let s of item.skills" class="ability-pill">
+                  ⚡ {{ s }}
+                </span>
+              </div>
+            </div>
+
+            <div class="preview-watermark">
+              <a *ngIf="item.id && activeSlideIndex === i" [routerLink]="['/view', item.id]" class="view-card-link" (click)="$event.stopPropagation()">
+                <span>👁️ View Full Card →</span>
+              </a>
+              <span *ngIf="!item.id || activeSlideIndex !== i">Made with Career Level Up</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination Indicator Dots -->
+      <div class="slider-pagination-dots">
+        <button
+          *ngFor="let c of cards; let dotIdx = index"
+          type="button"
+          class="pagination-dot"
+          [class.active]="activeSlideIndex === dotIdx"
+          (click)="goToSlide(dotIdx)"
+          [attr.aria-label]="'Go to slide ' + (dotIdx + 1)"
+        ></button>
+      </div>
+    </section>
+
+    <!-- 3-Step Feature Highlights -->
+    <section class="steps-grid">
+      <div class="step-card glass-panel">
+        <div class="step-icon">📝</div>
+        <h3>1. Enter Milestones</h3>
+        <p>Add your degrees, projects, promotions, launches, or key achievements.</p>
+      </div>
+
+      <div class="step-card glass-panel">
+        <div class="step-icon">🎮</div>
+        <h3>2. RPG Render</h3>
+        <p>Your journey is rendered into a crisp 1080×1920 progression visual.</p>
+      </div>
+
+      <div class="step-card glass-panel">
+        <div class="step-icon">🚀</div>
+        <h3>3. Share Anywhere</h3>
+        <p>Post your public card link directly to LinkedIn, Facebook, or WhatsApp.</p>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="bottom-cta-section">
+      <div class="cta-box glass-panel-glow">
+        <h2>Ready to showcase your progression?</h2>
+        <p>Create your custom card in less than 2 minutes.</p>
+        <a routerLink="/create" class="btn-level-up">
+          <span>Start My Level Up</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      <p>Career Level Up • Built for makers, developers, and leaders</p>
+    </footer>
+  </div>
+</ion-content>

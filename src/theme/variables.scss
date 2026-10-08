@@ -1,0 +1,54 @@
+// Design System Tokens for Career Level Up
+:root {
+  --app-bg: #0B1020;
+  --app-surface: #121A2E;
+  --app-surface-card: #18223C;
+  --app-surface-hover: #1E2B4C;
+  --app-border: #263558;
+  --app-border-glow: rgba(124, 58, 237, 0.4);
+
+  --app-primary: #7C3AED;
+  --app-primary-hover: #6D28D9;
+  --app-primary-glow: rgba(124, 58, 237, 0.35);
+
+  --app-secondary: #06B6D4;
+  --app-secondary-glow: rgba(6, 182, 212, 0.35);
+
+  --app-accent-green: #22C55E;
+  --app-accent-amber: #F59E0B;
+
+  --app-text: #F8FAFC;
+  --app-text-muted: #94A3B8;
+  --app-text-dim: #64748B;
+
+  --app-font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --app-font-display: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /** Ionic override tokens **/
+  --ion-background-color: var(--app-bg);
+  --ion-background-color-rgb: 11, 16, 32;
+
+  --ion-text-color: var(--app-text);
+  --ion-text-color-rgb: 248, 250, 252;
+
+  --ion-color-primary: #7C3AED;
+  --ion-color-primary-rgb: 124, 58, 237;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #6d28d9;
+  --ion-color-primary-tint: #8b5cf6;
+
+  --ion-color-secondary: #06B6D4;
+  --ion-color-secondary-rgb: 6, 182, 212;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #0891b2;
+  --ion-color-secondary-tint: #22d3ee;
+
+  --ion-toolbar-background: #0B1020;
+  --ion-toolbar-color: #F8FAFC;
+  --ion-toolbar-border-color: #263558;
+
+  --ion-card-background: var(--app-surface);
+  --ion-item-background: transparent;
+}

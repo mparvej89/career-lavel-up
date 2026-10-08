@@ -1,0 +1,750 @@
+<ion-content [fullscreen]="true" class="card-display-content">
+  <div class="card-bg-glow"></div>
+
+  <!-- FIXED FLOATING TOP TOAST NOTIFICATION -->
+  <div *ngIf="toastMessage" class="toast-floating-top animate-toastSlide">
+    <div class="toast-content-pill">
+      <span class="toast-icon">✨</span>
+      <span class="toast-text">{{ toastMessage }}</span>
+    </div>
+  </div>
+
+  <div class="app-container card-view-container">
+    <!-- Top Nav Header -->
+    <header class="top-nav-header">
+      <a *ngIf="!isRecruiterView" routerLink="/create" class="back-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Create Your Card</span>
+      </a>
+      <span *ngIf="isRecruiterView" class="recruiter-nav-tag">💼 EXECUTIVE CANDIDATE DOSSIER</span>
+      <a routerLink="/" class="brand-link">CAREER LEVEL UP</a>
+    </header>
+
+    <!-- 1. LOADING / GENERATING STATE -->
+    <div *ngIf="isLoading || (card && (card.status === 'pending' || card.status === 'generating'))" class="loading-state-box glass-panel-glow">
+      <div class="spinner-glow"></div>
+      
+      <h2 class="loading-title">LEVELING UP CAREER...</h2>
+      
+      <div class="loading-steps-list">
+        <div class="loading-step-item active">
+          <span class="step-check">⚡</span>
+          <span>Building progression journey</span>
+        </div>
+        <div class="loading-step-item active">
+          <span class="step-check">⚡</span>
+          <span>Unlocking achievements & abilities</span>
+        </div>
+        <div class="loading-step-item pulse">
+          <span class="step-check">🎨</span>
+          <span>Rendering high-res 1080×1920 card & dossier</span>
+        </div>
+      </div>
+
+      <p class="loading-hint">This takes just a few seconds. We're forging the custom RPG progression card.</p>
+
+      <div *ngIf="showStuckRetry" class="stuck-retry-action">
+        <button type="button" class="btn-secondary-action" (click)="retryGeneration()" [disabled]="isRetrying">
+          <span *ngIf="!isRetrying">🔄 Retry Rendering Card</span>
+          <span *ngIf="isRetrying">Retrying...</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. CARD NOT FOUND STATE -->
+    <div *ngIf="!isLoading && isNotFound" class="error-state-box glass-panel-glow">
+      <div class="error-emoji">🔍</div>
+      <h2>Card Not Found</h2>
+      <p>The career card you're looking for doesn't exist or may have been removed.</p>
+      <a routerLink="/create" class="btn-level-up">
+        <span>⚡ Create Your Own Card</span>
+      </a>
+    </div>
+
+    <!-- 3. GENERATION FAILED STATE -->
+    <div *ngIf="!isLoading && card && card.status === 'failed'" class="error-state-box glass-panel-glow">
+      <div class="error-emoji">💥</div>
+      <h2>Card Generation Failed</h2>
+      <p>There was a glitch while rendering the card image. Don't worry, the career data is saved.</p>
+      <div class="error-actions">
+        <button type="button" class="btn-level-up" (click)="retryGeneration()" [disabled]="isRetrying">
+          <span *ngIf="!isRetrying">🔄 Retry Generation</span>
+          <span *ngIf="isRetrying">Retrying...</span>
+        </button>
+        <a routerLink="/create" class="btn-secondary-action">
+          Create New Card
+        </a>
+      </div>
+    </div>
+
+    <!-- 4. COMPLETE STATE (RPG GAME CHARACTER HUD & QUESTING TERMINAL) -->
+    <div *ngIf="!isLoading && card && card.status === 'complete'" class="card-ready-container rpg-game-terminal">
+      
+      <!-- ================================================================ -->
+      <!-- TOP HUD: RPG CHARACTER STATUS SHEET & COMBAT RATINGS             -->
+      <!-- ================================================================ -->
+      <div class="rpg-character-sheet glass-panel-glow">
+        <!-- Sci-Fi / Cyber Corner Brackets -->
+        <div class="hud-corner top-left"></div>
+        <div class="hud-corner top-right"></div>
+        <div class="hud-corner bottom-left"></div>
+        <div class="hud-corner bottom-right"></div>
+
+        <div class="character-header-row">
+          <!-- Holographic Avatar Frame with Level Crest -->
+          <div class="character-avatar-container">
+            <div class="rpg-hex-avatar">
+              <span class="avatar-letter">{{ (card.name ? card.name.charAt(0).toUpperCase() : '⚡') }}</span>
+              <div class="avatar-glow-ring"></div>
+            </div>
+            <div class="character-level-badge">
+              <span class="lvl-label">LVL</span>
+              <span class="lvl-number">{{ card.milestones ? card.milestones.length : 1 }}</span>
+            </div>
+          </div>
+
+          <!-- Character Identity & Rank Specs -->
+          <div class="character-info-panel">
+            <div class="character-meta-bar">
+              <span class="rpg-rank-badge">RANK S • MYTHIC TIER</span>
+              <span class="rpg-class-badge">⚔️ {{ (card.userType | uppercase) || 'LEAD ARCHITECT' }}</span>
+              <span class="rpg-status-live">● GUILD READY</span>
+              <span *ngIf="card.location" class="rpg-location-tag">📍 {{ card.location }}</span>
+            </div>
+
+            <div class="character-name-group">
+              <h1 class="character-hero-name">{{ card.name }}</h1>
+              <div class="character-cp-pill">
+                <span class="cp-label">POWER SCORE:</span>
+                <span class="cp-val">⚡ {{ ((card.milestones ? card.milestones.length : 1) * 2400) + ((card.skills ? card.skills.length : 1) * 350) }} CP</span>
+              </div>
+            </div>
+
+            <p class="character-headline" *ngIf="card.headline">{{ card.headline }}</p>
+
+            <!-- Character Quick Comm Links -->
+            <div class="character-comm-links" *ngIf="card.email || card.linkedinUrl || card.githubUrl || card.websiteUrl">
+              <a *ngIf="card.email" [href]="'mailto:' + card.email" class="rpg-comm-btn" title="Direct Transmission">
+                <span>✉️ Transmit Email</span>
+              </a>
+              <a *ngIf="card.linkedinUrl" [href]="card.linkedinUrl" target="_blank" rel="noopener" class="rpg-comm-btn">
+                <span>🔗 LinkedIn Net</span>
+              </a>
+              <a *ngIf="card.githubUrl" [href]="card.githubUrl" target="_blank" rel="noopener" class="rpg-comm-btn">
+                <span>💻 GitHub Forge</span>
+              </a>
+              <a *ngIf="card.websiteUrl" [href]="card.websiteUrl" target="_blank" rel="noopener" class="rpg-comm-btn">
+                <span>🌐 Uplink Domain</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- DUAL RPG RESOURCE GAUGES (XP & MANA/EFFICIENCY) -->
+        <div class="rpg-dual-gauges">
+          <!-- XP GAUGE -->
+          <div class="rpg-gauge-box xp-gauge">
+            <div class="gauge-header">
+              <span class="gauge-name">⚡ CAREER XP PROGRESSION</span>
+              <span class="gauge-ratio"><strong>{{ ((card.milestones ? card.milestones.length : 1) * 2800) + 850 }}</strong> / {{ ((card.milestones ? card.milestones.length : 1) + 1) * 3000 }} XP (85%)</span>
+            </div>
+            <div class="gauge-track">
+              <div class="gauge-fill-xp" style="width: 85%;"></div>
+              <div class="gauge-ticks"></div>
+            </div>
+            <div class="gauge-footer-sub">
+              <span>🎯 <strong>Next Level Unlock:</strong> LVL {{ (card.milestones ? card.milestones.length : 1) + 1 }} Principal Architect</span>
+              <span class="target-chip">+3,500 XP TO UNLOCK</span>
+            </div>
+          </div>
+
+          <!-- EFFICIENCY / POWER GAUGE -->
+          <div class="rpg-gauge-box mana-gauge">
+            <div class="gauge-header">
+              <span class="gauge-name">🔮 ARCHITECTURAL MASTERY</span>
+              <span class="gauge-ratio"><strong>94%</strong> COMBAT EFFICIENCY</span>
+            </div>
+            <div class="gauge-track">
+              <div class="gauge-fill-mana" style="width: 94%;"></div>
+              <div class="gauge-ticks"></div>
+            </div>
+            <div class="gauge-footer-sub">
+              <span>🛡️ <strong>Production SLA:</strong> 99.99% Resilient</span>
+              <span class="target-chip tier-gold">MAX TIER</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RPG ATTRIBUTES MATRIX (STR / INT / AGI / CHA) -->
+        <div class="rpg-stats-matrix">
+          <div class="stat-matrix-cell">
+            <div class="cell-top">
+              <span class="stat-rune">🧠 INT</span>
+              <span class="stat-tag">SYS_ARCH</span>
+              <span class="stat-score">96</span>
+            </div>
+            <div class="cell-bar"><div class="cell-fill" style="width: 96%;"></div></div>
+            <span class="cell-sub">Cloud & Distributed Core</span>
+          </div>
+
+          <div class="stat-matrix-cell">
+            <div class="cell-top">
+              <span class="stat-rune">⚡ STR</span>
+              <span class="stat-tag">FULL_STACK</span>
+              <span class="stat-score">94</span>
+            </div>
+            <div class="cell-bar"><div class="cell-fill" style="width: 94%;"></div></div>
+            <span class="cell-sub">TS, Node.js, Frontend</span>
+          </div>
+
+          <div class="stat-matrix-cell">
+            <div class="cell-top">
+              <span class="stat-rune">📱 AGI</span>
+              <span class="stat-tag">MOBILE_DEV</span>
+              <span class="stat-score">92</span>
+            </div>
+            <div class="cell-bar"><div class="cell-fill" style="width: 92%;"></div></div>
+            <span class="cell-sub">Native iOS & Android</span>
+          </div>
+
+          <div class="stat-matrix-cell">
+            <div class="cell-top">
+              <span class="stat-rune">🛡️ CHA</span>
+              <span class="stat-tag">LEADERSHIP</span>
+              <span class="stat-score">89</span>
+            </div>
+            <div class="cell-bar"><div class="cell-fill" style="width: 89%;"></div></div>
+            <span class="cell-sub">Squad Lead & Mentorship</span>
+          </div>
+        </div>
+
+        <!-- Executive Summary Lore -->
+        <div *ngIf="card.summary" class="character-lore-box">
+          <div class="lore-header">
+            <span class="lore-icon">📜</span>
+            <span class="lore-title">CHARACTER SUMMARY & BACKGROUND LORE</span>
+          </div>
+          <p class="lore-text">{{ card.summary }}</p>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- RPG COMMAND CONTROLLER / TACTICAL HUD DECK SELECTOR              -->
+      <!-- ================================================================ -->
+      <div class="rpg-controller-dock">
+        <!-- Sci-Fi Cyber Deck Framing Header -->
+        <div class="deck-top-bar">
+          <div class="deck-title-wrap">
+            <span class="deck-pulse-dot"></span>
+            <span class="deck-title-text">TACTICAL HUD SELECTOR</span>
+            <span class="deck-sub-code">SYS://MODULES</span>
+          </div>
+          <div class="deck-gamepad-hints">
+            <span class="gamepad-key">L1</span>
+            <span class="gamepad-divider">◄ SWITCH HUD ►</span>
+            <span class="gamepad-key">R1</span>
+          </div>
+        </div>
+
+        <!-- Chamfered RPG Module Buttons -->
+        <div class="controller-dock-scroll">
+          <button
+            type="button"
+            class="rpg-hex-btn"
+            [class.active]="activeTab === 'quests'"
+            (click)="setTab('quests')"
+          >
+            <span class="btn-keybind">[Q1]</span>
+            <span class="btn-rune-box">⚔️</span>
+            <span class="btn-label-group">
+              <span class="btn-main-label">ACTIVE QUESTS</span>
+              <span class="btn-sub-label">STRATEGY & XP</span>
+            </span>
+            <span class="btn-rpg-gem" *ngIf="suggestions && suggestions.length > 0">✦ {{ suggestions.length }}</span>
+            <div class="btn-laser-indicator"></div>
+          </button>
+
+          <button
+            type="button"
+            class="rpg-hex-btn"
+            [class.active]="activeTab === 'projects'"
+            (click)="setTab('projects')"
+            *ngIf="card.projects && card.projects.length > 0"
+          >
+            <span class="btn-keybind">[L2]</span>
+            <span class="btn-rune-box">🎒</span>
+            <span class="btn-label-group">
+              <span class="btn-main-label">ARTIFACTS</span>
+              <span class="btn-sub-label">EQUIPPED LOOT</span>
+            </span>
+            <span class="btn-rpg-gem">✦ {{ card.projects.length }}</span>
+            <div class="btn-laser-indicator"></div>
+          </button>
+
+          <button
+            type="button"
+            class="rpg-hex-btn"
+            [class.active]="activeTab === 'card'"
+            (click)="setTab('card')"
+          >
+            <span class="btn-keybind">[H3]</span>
+            <span class="btn-rune-box">🎴</span>
+            <span class="btn-label-group">
+              <span class="btn-main-label">HERO CARD</span>
+              <span class="btn-sub-label">1080×1920 POSTER</span>
+            </span>
+            <div class="btn-laser-indicator"></div>
+          </button>
+
+          <button
+            type="button"
+            class="rpg-hex-btn"
+            [class.active]="activeTab === 'timeline'"
+            (click)="setTab('timeline')"
+            *ngIf="card.milestones && card.milestones.length > 0"
+          >
+            <span class="btn-keybind">[C4]</span>
+            <span class="btn-rune-box">📜</span>
+            <span class="btn-label-group">
+              <span class="btn-main-label">CHRONICLES</span>
+              <span class="btn-sub-label">LEVEL TIMELINE</span>
+            </span>
+            <span class="btn-rpg-gem">✦ {{ card.milestones.length }}</span>
+            <div class="btn-laser-indicator"></div>
+          </button>
+
+          <button
+            type="button"
+            class="rpg-hex-btn"
+            [class.active]="activeTab === 'skills'"
+            (click)="setTab('skills')"
+            *ngIf="card.skills && card.skills.length > 0"
+          >
+            <span class="btn-keybind">[S5]</span>
+            <span class="btn-rune-box">🔮</span>
+            <span class="btn-label-group">
+              <span class="btn-main-label">SKILL RUNES</span>
+              <span class="btn-sub-label">TECH ARSENAL</span>
+            </span>
+            <span class="btn-rpg-gem">✦ {{ card.skills.length }}</span>
+            <div class="btn-laser-indicator"></div>
+          </button>
+
+          <button
+            type="button"
+            class="rpg-hex-btn btn-all-hud"
+            [class.active]="activeTab === 'all'"
+            (click)="setTab('all')"
+          >
+            <span class="btn-keybind">[ALL]</span>
+            <span class="btn-rune-box">📑</span>
+            <span class="btn-label-group">
+              <span class="btn-main-label">FULL DOSSIER</span>
+              <span class="btn-sub-label">ALL PANELS</span>
+            </span>
+            <div class="btn-laser-indicator"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- GUILD RECRUITMENT COMMAND BAR                                    -->
+      <!-- ================================================================ -->
+      <div *ngIf="activeTab === 'all' || activeTab === 'quests' || activeTab === 'projects'" class="guild-recruit-bar glass-panel-glow">
+        <div class="recruit-meta">
+          <span class="guild-tag">🛡️ GUILD INVITATION DISPATCH</span>
+          <h4>Recruit {{ card.name }} into your Squad</h4>
+          <p>Transmit a direct carrier pigeon / email or copy verified Level Up dossier credentials for your hiring council.</p>
+        </div>
+        <div class="recruit-actions">
+          <button type="button" class="btn-game-primary btn-recruit-now" (click)="onContactCandidate()">
+            <span class="btn-icon">⚔️</span>
+            <span>Send Guild Invitation</span>
+          </button>
+          <button type="button" class="btn-game-secondary" [class.btn-copied-active]="isCopiedRecruiter" (click)="onCopyRecruiterLink()">
+            <span class="btn-icon">{{ isCopiedRecruiter ? '✓' : '📋' }}</span>
+            <span>{{ isCopiedRecruiter ? 'Link Copied!' : 'Copy Dossier Link' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- RPG CAROUSEL STAGE CONTROLLER (HUD STAGE SWITCHER)               -->
+      <!-- ================================================================ -->
+      <div class="rpg-carousel-bumper-bar glass-panel-glow">
+        <button
+          type="button"
+          class="btn-carousel-bumper prev"
+          (click)="prevSlide()"
+          title="Previous RPG Module [L1]"
+        >
+          <span class="bumper-key">[L1]</span>
+          <span class="bumper-arrow">◄</span>
+          <span class="bumper-text">PREV</span>
+        </button>
+
+        <!-- Center Active Module Indicator & Holo-Power Cells -->
+        <div class="carousel-stage-center">
+          <div class="carousel-module-badge">
+            <span class="module-counter">MODULE {{ currentSlideNumber }} / {{ totalSlidesCount }}</span>
+            <span class="module-title">{{ currentModuleTitle }}</span>
+          </div>
+
+          <!-- Clickable Holo-Battery Power Cells -->
+          <div class="carousel-cells-track">
+            <button
+              *ngFor="let tab of getVisibleTabs(); let idx = index"
+              type="button"
+              class="carousel-cell-dot"
+              [class.active]="activeTab === tab"
+              (click)="setTab(tab)"
+              [title]="'Jump to Module 0' + (idx + 1)"
+            >
+              <span class="cell-glow"></span>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-carousel-bumper next"
+          (click)="nextSlide()"
+          title="Next RPG Module [R1]"
+        >
+          <span class="bumper-text">NEXT</span>
+          <span class="bumper-arrow">►</span>
+          <span class="bumper-key">[R1]</span>
+        </button>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- PANEL 1: ACTIVE QUEST & STRATEGY (WHAT TO IMPROVE)               -->
+      <!-- ================================================================ -->
+      <div *ngIf="activeTab === 'all' || activeTab === 'quests'" class="rpg-panel glass-panel-glow animate-fadeIn">
+        <div class="rpg-panel-header">
+          <div class="panel-title-group">
+            <span class="panel-step-tag">⚔️ MAIN BOSS QUEST • LEVEL {{ (card.milestones ? card.milestones.length : 1) + 1 }} UNLOCK</span>
+            <h3 class="panel-heading">Target Role: Principal Architect & Global Squad Lead</h3>
+          </div>
+          <span class="quest-reward-pill">✨ REWARD: +3,500 XP</span>
+        </div>
+
+        <div class="quest-overview-banner">
+          <p class="quest-desc">
+            Spearheading multi-tenant cloud ecosystems, high-throughput microservices, intelligent real-time agentic workflows, and scaling high-velocity engineering squads.
+          </p>
+
+          <div class="quest-objectives-grid">
+            <div class="objective-card glass-panel">
+              <div class="obj-header">
+                <span class="obj-badge">OBJECTIVE 01</span>
+                <span class="obj-xp">+1,500 XP</span>
+              </div>
+              <h5>Scale Resilient Multi-Region Cloud</h5>
+              <p>Architecting multi-region resilient microservices with low latency, automated failover & 99.99% SLA.</p>
+            </div>
+
+            <div class="objective-card glass-panel">
+              <div class="obj-header">
+                <span class="obj-badge">OBJECTIVE 02</span>
+                <span class="obj-xp">+1,000 XP</span>
+              </div>
+              <h5>AI & Event-Driven Automation</h5>
+              <p>Integrating intelligent agentic pipelines, real-time message streaming, and production LLM orchestration.</p>
+            </div>
+
+            <div class="objective-card glass-panel">
+              <div class="obj-header">
+                <span class="obj-badge">OBJECTIVE 03</span>
+                <span class="obj-xp">+1,000 XP</span>
+              </div>
+              <h5>Global Engineering Mentorship</h5>
+              <p>Fostering engineering excellence, mentoring senior devs, and driving architectural standardizations.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI LEVEL-UP SUGGESTIONS (WHAT TO IMPROVE) -->
+        <div *ngIf="suggestions && suggestions.length > 0" class="level-up-strategy-wrap">
+          <div class="strategy-section-header">
+            <span class="strategy-badge">🔮 SKILL TREE UPGRADE ROADMAP</span>
+            <h4>Level-Up Strategy: Recommendations to Unlock Level {{ (card.milestones ? card.milestones.length : 1) + 1 }}</h4>
+          </div>
+
+          <div class="strategy-cards-grid">
+            <div *ngFor="let s of suggestions" class="strategy-node-card glass-panel" [class.cleared]="s.completed">
+              <div class="node-header">
+                <div class="node-icon-frame">
+                  <span>{{ s.icon }}</span>
+                </div>
+                <div class="node-meta">
+                  <div class="node-chips">
+                    <span class="node-badge-tag">{{ s.badge }}</span>
+                    <span class="difficulty-chip" [ngClass]="s.difficulty.toLowerCase()">{{ s.difficulty }}</span>
+                    <span class="reward-xp-chip">{{ s.xpReward }}</span>
+                  </div>
+                  <h5 class="node-title">{{ s.title }}</h5>
+                </div>
+              </div>
+
+              <div class="node-status-row">
+                <span class="status-key">Current State:</span>
+                <span class="status-val">{{ s.currentStatus }}</span>
+              </div>
+
+              <div class="node-action-container">
+                <div class="action-top">
+                  <span>🎯 RECOMMENDED ACTION:</span>
+                </div>
+                <p class="action-body">{{ s.actionItem }}</p>
+              </div>
+
+              <button type="button" class="btn-node-toggle" [class.completed]="s.completed" (click)="toggleSuggestion(s)">
+                <span *ngIf="!s.completed">⚡ Complete Quest Milestone</span>
+                <span *ngIf="s.completed">✓ Milestone Cleared! ({{ s.xpReward }})</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- PANEL 2: ARTIFACTS & LOOT (FEATURED PROJECTS)                    -->
+      <!-- ================================================================ -->
+      <div *ngIf="(activeTab === 'all' || activeTab === 'projects') && card.projects && card.projects.length > 0" class="rpg-panel glass-panel-glow animate-fadeIn">
+        <div class="rpg-panel-header">
+          <div class="panel-title-group">
+            <span class="panel-step-tag">🎒 FORGED ARTIFACTS & INVENTORY</span>
+            <h3 class="panel-heading">Production Systems & Deployed Blueprints</h3>
+          </div>
+          <span class="count-badge">{{ card.projects.length }} Artifacts Equipped</span>
+        </div>
+
+        <div class="loot-artifacts-grid">
+          <div *ngFor="let p of card.projects" class="loot-item-card glass-panel">
+            <div class="loot-header">
+              <div class="loot-title-block">
+                <span class="loot-rarity">🌟 MYTHIC PRODUCTION ARTIFACT • ILVL 99</span>
+                <h4 class="loot-name">{{ p.name }}</h4>
+                <span class="loot-role" *ngIf="p.role">{{ p.role }} • {{ p.year }}</span>
+              </div>
+              <div class="loot-actions" *ngIf="p.linkUrl || p.githubUrl">
+                <a *ngIf="p.linkUrl" [href]="p.linkUrl" target="_blank" rel="noopener" class="rpg-loot-btn live" title="Equip Live Demo">
+                  <span>🔗 Live Demo</span>
+                </a>
+                <a *ngIf="p.githubUrl" [href]="p.githubUrl" target="_blank" rel="noopener" class="rpg-loot-btn repo" title="Examine Source Blueprint">
+                  <span>💻 GitHub</span>
+                </a>
+              </div>
+            </div>
+
+            <p class="loot-desc">{{ p.description }}</p>
+
+            <div class="loot-buff-box" *ngIf="p.impact">
+              <span class="buff-icon">⚡</span>
+              <span class="buff-text"><strong>System Outcome / Buff:</strong> {{ p.impact }}</span>
+            </div>
+
+            <div class="loot-runes-wrap" *ngIf="p.techStack && p.techStack.length > 0">
+              <span *ngFor="let tech of p.techStack" class="tech-rune-pill">
+                {{ tech }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- PANEL 3: 1080x1920 RPG CHARACTER POSTER & SHARING HUB            -->
+      <!-- ================================================================ -->
+      <div *ngIf="activeTab === 'all' || activeTab === 'card'" class="rpg-panel glass-panel-glow animate-fadeIn">
+        <div class="rpg-panel-header text-center-wrap">
+          <span class="panel-step-tag">🎴 HOLOGRAPHIC PROGRESSION CARD</span>
+          <h3 class="panel-heading">1080×1920 Shareable Character Poster</h3>
+        </div>
+
+        <div class="poster-image-frame">
+          <img
+            [src]="card.imageUrl"
+            [alt]="'Career Level Up card for ' + card.name"
+            class="poster-card-img"
+            loading="eager"
+          />
+        </div>
+
+        <!-- SOCIAL SHARING HUB -->
+        <div class="rpg-social-hub glass-panel">
+          <ng-container *ngIf="isOwner">
+            <div class="hub-header-text">
+              <h4>Broadcast Character Progression</h4>
+              <p>Share your verified Level, abilities, and milestones across guild networks.</p>
+            </div>
+
+            <button
+              type="button"
+              class="btn-game-primary btn-share-hero"
+              (click)="onSharePrimary()"
+              [disabled]="isSharing"
+            >
+              <span class="share-btn-icon">🚀</span>
+              <span class="share-btn-text">{{ isSharing ? 'Preparing Hologram...' : 'Broadcast Character Card' }}</span>
+            </button>
+
+            <div class="owner-tools-row">
+              <a routerLink="/create" class="btn-game-secondary">
+                <span>✏️ Re-spec Milestones</span>
+              </a>
+              <button
+                type="button"
+                class="btn-game-secondary"
+                (click)="retryGeneration()"
+                [disabled]="isRetrying"
+              >
+                <span *ngIf="!isRetrying">🔄 Re-forge Hologram</span>
+                <span *ngIf="isRetrying">Forging...</span>
+              </button>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="!isOwner">
+            <div class="hub-header-text">
+              <h4>Forge Your Own RPG Career Card</h4>
+              <p>Turn your milestones, projects, and skills into your own custom Progression Visual.</p>
+            </div>
+
+            <a routerLink="/create" class="btn-game-primary btn-share-hero">
+              <span class="share-btn-icon">⚡</span>
+              <span class="share-btn-text">Create Your Own Character Card</span>
+            </a>
+          </ng-container>
+
+          <!-- Social Matrix Grid -->
+          <div class="game-social-grid">
+            <button type="button" class="btn-social-chip btn-whatsapp" (click)="onShareWhatsApp()" title="Share on WhatsApp">
+              <span>WhatsApp</span>
+            </button>
+            <button type="button" class="btn-social-chip btn-linkedin" (click)="onShareLinkedIn()" title="Share on LinkedIn">
+              <span>LinkedIn</span>
+            </button>
+            <button type="button" class="btn-social-chip btn-facebook" (click)="onShareFacebook()" title="Share on Facebook">
+              <span>Facebook</span>
+            </button>
+            <button type="button" class="btn-social-chip btn-twitter" (click)="onShareX()" title="Share on X">
+              <span>X (Twitter)</span>
+            </button>
+            <button type="button" class="btn-social-chip btn-download" (click)="onDownloadImage()" title="Download High-Res 1080×1920 PNG">
+              <span>Download PNG</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn-game-secondary btn-copy-invite-bar" [class.btn-copied-active]="isCopiedInvite" (click)="onCopyInvite()">
+            <span>{{ isCopiedInvite ? '✓ Invitation Protocol Copied!' : '📋 Copy Dossier Uplink' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- PANEL 4: QUEST CHRONICLES (CAREER MILESTONES TIMELINE)           -->
+      <!-- ================================================================ -->
+      <div *ngIf="(activeTab === 'all' || activeTab === 'timeline') && card.milestones && card.milestones.length > 0" class="rpg-panel glass-panel-glow animate-fadeIn">
+        <div class="rpg-panel-header">
+          <div class="panel-title-group">
+            <span class="panel-step-tag">📜 QUEST CHRONICLES & TIMELINE</span>
+            <h3 class="panel-heading">Career Journey & Cleared Quests</h3>
+          </div>
+          <span class="count-badge">{{ card.milestones.length }} Quests Cleared</span>
+        </div>
+
+        <div class="rpg-chronicles-timeline">
+          <div *ngFor="let m of card.milestones; let i = index" class="chronicle-node-item">
+            <div class="chronicle-lvl-marker">
+              <span class="marker-lvl">LVL {{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
+              <div class="marker-line" *ngIf="i < card.milestones.length - 1"></div>
+            </div>
+            <div class="chronicle-card glass-panel">
+              <div class="chronicle-top">
+                <h4 class="chronicle-title">{{ m.title }}</h4>
+                <span class="chronicle-year">{{ m.year }}</span>
+              </div>
+              <p class="chronicle-org" *ngIf="m.organization">🏢 {{ m.organization }}</p>
+              <p class="chronicle-desc" *ngIf="m.description">{{ m.description }}</p>
+              <div class="chronicle-tags-row">
+                <span class="category-chip">📜 {{ m.category | uppercase }}</span>
+                <span class="quest-status-chip" [class.pending]="m.status === 'pending'">
+                  {{ m.status === 'pending' ? '⚡ IN PROGRESS (+1,000 XP)' : '✨ QUEST CLEARED (+2,500 XP)' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- PANEL 5: SKILL MATRIX & ARSENAL (ABILITY TREE)                   -->
+      <!-- ================================================================ -->
+      <div *ngIf="(activeTab === 'all' || activeTab === 'skills') && card.skills && card.skills.length > 0" class="rpg-panel glass-panel-glow animate-fadeIn">
+        <div class="rpg-panel-header">
+          <div class="panel-title-group">
+            <span class="panel-step-tag">🔮 ABILITY TREE & TECH ARSENAL</span>
+            <h3 class="panel-heading">Mastered Technical Runes</h3>
+          </div>
+          <span class="count-badge">{{ card.skills.length }} Runes Mastered</span>
+        </div>
+
+        <div class="rpg-skills-matrix-wrap">
+          <span *ngFor="let skill of card.skills" class="rpg-skill-rune-pill">
+            <span class="rune-spark">⚡</span> {{ skill }}
+          </span>
+        </div>
+      </div>
+
+      <!-- RPG CAROUSEL BOTTOM FAST-SWITCH FOOTER -->
+      <div *ngIf="activeTab !== 'all'" class="carousel-bottom-nav-bar glass-panel-glow">
+        <button type="button" class="btn-fast-switch prev" (click)="prevSlide()">
+          <span class="fast-icon">◄</span>
+          <span>Previous Module</span>
+        </button>
+
+        <span class="carousel-swipe-hint">⚡ SWIPE / BUMPERS TO CYCLE STAGE</span>
+
+        <button type="button" class="btn-fast-switch next" (click)="nextSlide()">
+          <span>Next Module</span>
+          <span class="fast-icon">►</span>
+        </button>
+      </div>
+
+      <!-- STEP-BY-STEP SOCIAL PLATFORM GUIDE MODAL (FOR INSTAGRAM) -->
+      <div *ngIf="showGuideModal" class="guide-modal-overlay animate-fadeIn" (click)="closeGuideModal()">
+        <div class="guide-modal-content glass-panel-glow" (click)="$event.stopPropagation()">
+          <div class="guide-modal-header">
+            <h4>{{ guideTitle }}</h4>
+            <button type="button" class="btn-close-modal" (click)="closeGuideModal()">✕</button>
+          </div>
+          <p class="guide-subtitle">{{ guideSubtitle }}</p>
+          <div class="guide-steps-list">
+            <div *ngFor="let step of guideSteps" class="guide-step-item">
+              <span>{{ step }}</span>
+            </div>
+          </div>
+          <button type="button" class="btn-level-up btn-modal-done" (click)="closeGuideModal()">
+            <span>Got It! Let's Share</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIRAL PUBLIC CARD CTA (HIDDEN FOR RECRUITERS) -->
+      <div *ngIf="!isRecruiterView" class="viral-cta-box glass-panel-glow">
+        <div class="viral-badge">🚀 LEVEL UP YOUR OWN JOURNEY</div>
+        <h3>Turn your experiences, milestones, and achievements into your own shareable RPG Progression Card.</h3>
+        <p class="viral-subtext">Free forever • Instant CV parsing • Ready in 2 minutes</p>
+        <a routerLink="/create" class="btn-level-up cta-create-btn">
+          <span>⚡ Create Your Own Card</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</ion-content>

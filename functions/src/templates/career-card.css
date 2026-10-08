@@ -1,0 +1,389 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 1080px;
+  height: 1920px;
+  background-color: #070A14;
+  background-image: 
+    radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.35) 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(6, 182, 212, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(18, 26, 46, 0.8) 0%, transparent 70%),
+    linear-gradient(to bottom, #070A14, #0B1122 50%, #070A14 100%);
+  color: #F8FAFC;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 80px 70px 60px;
+}
+
+/* Cyber Grid Background lines */
+.cyber-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-size: 60px 60px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: space-between;
+}
+
+/* Top Header */
+.card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 28px;
+  background: rgba(18, 26, 46, 0.9);
+  border: 1.5px solid rgba(124, 58, 237, 0.6);
+  border-radius: 999px;
+  box-shadow: 0 0 25px rgba(124, 58, 237, 0.35);
+  margin-bottom: 22px;
+}
+
+.brand-icon {
+  color: #F59E0B;
+  font-size: 22px;
+}
+
+.brand-text {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 0.18em;
+  color: #F8FAFC;
+}
+
+.user-name {
+  font-family: 'Outfit', sans-serif;
+  font-size: 62px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #FFFFFF;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #FFFFFF 40%, #CBD5E1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.user-headline {
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: #A855F7;
+  margin-bottom: 14px;
+  letter-spacing: 0.02em;
+}
+
+.journey-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.journey-subtitle {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #06B6D4;
+}
+
+.total-levels-badge {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 6px 14px;
+  background: rgba(6, 182, 212, 0.18);
+  border: 1.5px solid rgba(6, 182, 212, 0.5);
+  border-radius: 8px;
+  color: #67E8F9;
+}
+
+/* Timeline Section */
+.timeline-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  position: relative;
+  padding-left: 64px;
+  margin: 20px 0;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 40px;
+  bottom: 40px;
+  left: 20px;
+  width: 4px;
+  background: linear-gradient(180deg, #7C3AED 0%, #06B6D4 100%);
+  box-shadow: 0 0 16px rgba(6, 182, 212, 0.8);
+  border-radius: 2px;
+}
+
+/* For single entry, hide long trailing line */
+body.single-entry .timeline-line {
+  display: none;
+}
+
+.level-card {
+  position: relative;
+  background: rgba(18, 26, 46, 0.92);
+  border: 1.5px solid rgba(38, 53, 88, 0.95);
+  border-radius: 24px;
+  padding: 32px 36px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+.level-bullet {
+  position: absolute;
+  left: -54px;
+  top: 36px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #06B6D4;
+  border: 4px solid #070A14;
+  box-shadow: 0 0 18px #06B6D4;
+}
+
+.level-card.latest-level {
+  border-color: rgba(124, 58, 237, 0.85);
+  box-shadow: 0 0 35px rgba(124, 58, 237, 0.3), 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+
+.level-card.latest-level .level-bullet {
+  background: #A855F7;
+  box-shadow: 0 0 22px #A855F7;
+}
+
+.level-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.level-tag {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(124, 58, 237, 0.3);
+  border: 1.5px solid rgba(124, 58, 237, 0.6);
+  color: #C084FC;
+}
+
+.level-dates {
+  font-size: 18px;
+  font-weight: 700;
+  color: #94A3B8;
+  letter-spacing: 0.06em;
+}
+
+.level-role {
+  font-family: 'Outfit', sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.level-company {
+  font-size: 24px;
+  font-weight: 700;
+  color: #06B6D4;
+  margin-bottom: 14px;
+}
+
+.level-achievement {
+  font-size: 21px;
+  line-height: 1.5;
+  color: #CBD5E1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(14, 21, 40, 0.6);
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.check-icon {
+  color: #22C55E;
+  font-weight: 900;
+  font-size: 22px;
+}
+
+/* Single Entry Hero Card */
+body.single-entry .level-card {
+  padding: 48px 44px;
+  background: radial-gradient(circle at top right, rgba(124, 58, 237, 0.25) 0%, rgba(18, 26, 46, 0.95) 60%);
+  border: 2px solid rgba(124, 58, 237, 0.8);
+  box-shadow: 0 0 50px rgba(124, 58, 237, 0.35), 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+body.single-entry .level-role {
+  font-size: 44px;
+}
+body.single-entry .level-company {
+  font-size: 28px;
+}
+body.single-entry .level-achievement {
+  font-size: 24px;
+  padding: 20px 24px;
+}
+body.single-entry .timeline-section {
+  padding-left: 0;
+}
+body.single-entry .level-bullet {
+  display: none;
+}
+
+/* Medium Density (4-6 entries) */
+body.density-medium .timeline-section {
+  gap: 16px;
+  margin: 12px 0;
+}
+body.density-medium .level-card {
+  padding: 18px 24px;
+  border-radius: 18px;
+}
+body.density-medium .level-role {
+  font-size: 24px;
+}
+body.density-medium .level-company {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+body.density-medium .level-achievement {
+  font-size: 16px;
+  padding: 8px 12px;
+}
+body.density-medium .level-bullet {
+  top: 24px;
+}
+
+/* High Density (7-10 entries) */
+body.density-high .timeline-section {
+  gap: 10px;
+  margin: 8px 0;
+}
+body.density-high .level-card {
+  padding: 12px 18px;
+  border-radius: 14px;
+}
+body.density-high .level-role {
+  font-size: 19px;
+}
+body.density-high .level-company {
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+body.density-high .level-achievement {
+  font-size: 14px;
+  padding: 6px 10px;
+}
+body.density-high .level-bullet {
+  top: 18px;
+  width: 18px;
+  height: 18px;
+  left: -48px;
+}
+
+/* Abilities Section */
+.abilities-section {
+  background: rgba(18, 26, 46, 0.85);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  padding: 24px 30px;
+  margin-bottom: 24px;
+}
+
+.abilities-header {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: #94A3B8;
+  margin-bottom: 16px;
+}
+
+.abilities-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ability-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  background: rgba(6, 182, 212, 0.15);
+  border: 1.5px solid rgba(6, 182, 212, 0.45);
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #67E8F9;
+}
+
+/* Footer & Watermark */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.watermark-text {
+  font-size: 17px;
+  font-weight: 600;
+  color: #64748B;
+  letter-spacing: 0.08em;
+}
+
+.brand-url {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: #A855F7;
+  letter-spacing: 0.1em;
+}

@@ -1,0 +1,650 @@
+<ion-content [fullscreen]="true" class="create-content">
+  <div class="create-bg-glow"></div>
+
+  <div class="app-container">
+    <!-- Top Nav Header -->
+    <header class="top-nav-header">
+      <a routerLink="/" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 19"></polyline>
+        </svg>
+        <span>Back to Home</span>
+      </a>
+      <span *ngIf="currentStep > 0" class="step-counter">Step {{ currentStep }} of 4</span>
+      <span *ngIf="currentStep === 0" class="step-counter">Identity Check</span>
+    </header>
+
+    <!-- Stepper Indicator (Displayed for Steps 1–4) -->
+    <div *ngIf="currentStep > 0" class="stepper-indicator">
+      <div class="step-item" [class.active]="currentStep === 1" [class.completed]="currentStep > 1" (click)="currentStep > 1 ? goToStep(1) : null">
+        <div class="step-circle">1</div>
+        <span class="step-label">About You</span>
+      </div>
+      <div class="step-divider" [class.active]="currentStep >= 2"></div>
+      
+      <div class="step-item" [class.active]="currentStep === 2" [class.completed]="currentStep > 2" (click)="currentStep > 2 ? goToStep(2) : null">
+        <div class="step-circle">2</div>
+        <span class="step-label">Journey</span>
+      </div>
+      <div class="step-divider" [class.active]="currentStep >= 3"></div>
+      
+      <div class="step-item" [class.active]="currentStep === 3" [class.completed]="currentStep > 3" (click)="currentStep > 3 ? goToStep(3) : null">
+        <div class="step-circle">3</div>
+        <span class="step-label">Skills</span>
+      </div>
+      <div class="step-divider" [class.active]="currentStep >= 4"></div>
+      
+      <div class="step-item" [class.active]="currentStep === 4">
+        <div class="step-circle">4</div>
+        <span class="step-label">Review</span>
+      </div>
+    </div>
+
+    <!-- Error Banner -->
+    <div *ngIf="submitError" class="error-banner glass-panel">
+      <span class="error-icon">⚠️</span>
+      <p>{{ submitError }}</p>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- STEP 0: MOBILE NUMBER (START / RESUME JOURNEY) -->
+    <!-- ============================================== -->
+    <section *ngIf="currentStep === 0" class="step-section glass-panel-glow mobile-step-card">
+      
+      <!-- Initial Mobile Entry Form -->
+      <form *ngIf="mobileStatus === 'initial'" (ngSubmit)="handleMobileSubmit()">
+        <div class="step-header text-center">
+          <span class="step-badge">STAGE 00 • JOURNEY KEY</span>
+          <h2 class="step-title">Let's build your Career Level Up</h2>
+          <p class="step-desc">Enter your mobile number to create your unique RPG progression card or resume an existing journey.</p>
+        </div>
+
+        <div class="mobile-input-container">
+          <label for="mobileInput" class="mobile-label">Mobile Number *</label>
+          <div class="mobile-input-wrapper">
+            <select [(ngModel)]="selectedCountryCode" name="selectedCountryCode" class="country-code-select" aria-label="Select Country Code">
+              <option *ngFor="let c of countryList" [value]="c.code">
+                {{ c.flag }} {{ c.code }} ({{ c.name }})
+              </option>
+            </select>
+            <input
+              id="mobileInput"
+              type="tel"
+              name="mobileNumber"
+              [(ngModel)]="mobileNumber"
+              placeholder="e.g. 9876543210 or 4155552671"
+              maxlength="15"
+              autocomplete="tel-national"
+              class="mobile-input-field"
+            />
+          </div>
+          <div *ngIf="mobileError" class="input-error-msg">
+            {{ mobileError }}
+          </div>
+          <p class="privacy-note">🔒 Your mobile number is used securely as your journey key and is never shown publicly.</p>
+        </div>
+
+        <div class="mobile-action-row">
+          <button
+            type="submit"
+            class="btn-level-up w-full"
+            [disabled]="isCheckingMobile || !mobileNumber.trim()"
+          >
+            <span *ngIf="!isCheckingMobile">Continue →</span>
+            <span *ngIf="isCheckingMobile" class="submitting-state">
+              <span class="spinner-inline"></span>
+              <span>Looking up journey...</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- OR CV AUTO-FILL SECTION -->
+        <div class="or-divider">
+          <span>OR FAST-TRACK WITH YOUR CV</span>
+        </div>
+
+        <div class="cv-autofill-box glass-panel">
+          <div class="cv-box-header">
+            <div class="cv-badge">
+              <span>⚡ 1-CLICK AUTO-GENERATE</span>
+            </div>
+            <h3>Auto-Build From Resume / CV</h3>
+            <p>Upload your CV (PDF, DOCX, TXT) to instantly extract your milestones, persona & unlocked abilities.</p>
+          </div>
+
+          <!-- Drop Zone -->
+          <div
+            class="cv-drop-zone"
+            [class.dragging]="isDraggingCv"
+            [class.parsing]="isParsingCv"
+            (dragover)="onCvDragOver($event)"
+            (dragleave)="onCvDragLeave($event)"
+            (drop)="onCvDrop($event)"
+            (click)="cvFileInput0.click()"
+          >
+            <input
+              #cvFileInput0
+              type="file"
+              accept=".pdf,.docx,.doc,.txt,.md,.json"
+              class="hidden-file-input"
+              (change)="onCvFileSelected($event)"
+            />
+
+            <div *ngIf="!isParsingCv" class="drop-content">
+              <div class="upload-icon-pulse">📄</div>
+              <p class="drop-main-text"><strong>Click to browse</strong> or drag & drop your CV</p>
+              <span class="drop-sub-text">PDF, DOCX, or TXT • Instant AI extraction</span>
+            </div>
+
+            <div *ngIf="isParsingCv" class="parsing-state">
+              <span class="spinner-inline large"></span>
+              <p class="parsing-title">Extracting Career Progression Levels...</p>
+              <span class="parsing-hint">Forging milestones & abilities from resume</span>
+            </div>
+          </div>
+
+          <!-- Direct Text Paste Option -->
+          <div class="paste-text-action-row">
+            <button
+              type="button"
+              class="btn-text-toggle"
+              (click)="showPasteCvModal = !showPasteCvModal"
+            >
+              <span>{{ showPasteCvModal ? '▲ Hide Text Box' : '📋 Or paste resume text directly' }}</span>
+            </button>
+          </div>
+
+          <!-- Paste Text Box -->
+          <div *ngIf="showPasteCvModal" class="paste-box-wrap animate-fadeIn">
+            <textarea
+              [(ngModel)]="pastedCvText"
+              name="pastedCvText"
+              rows="5"
+              placeholder="Paste your resume / CV text here (work experience, education, projects, skills)..."
+              class="cv-textarea"
+            ></textarea>
+            <button
+              type="button"
+              class="btn-level-up btn-sm-parse"
+              (click)="processPastedText()"
+              [disabled]="isParsingCv || !pastedCvText.trim()"
+            >
+              <span>⚡ Parse Text & Auto-Generate</span>
+            </button>
+          </div>
+
+          <!-- Error / Success Feedback -->
+          <div *ngIf="cvParseError" class="cv-error-msg animate-fadeIn">
+            <span>⚠️ {{ cvParseError }}</span>
+          </div>
+          <div *ngIf="cvParseSuccessMsg" class="cv-success-msg animate-fadeIn">
+            <span>{{ cvParseSuccessMsg }}</span>
+          </div>
+        </div>
+      </form>
+
+      <!-- Detection State: Existing Incomplete Profile -->
+      <div *ngIf="mobileStatus === 'existing_incomplete'" class="welcome-back-card text-center">
+        <div class="welcome-icon">⚔️</div>
+        <span class="step-badge">JOURNEY FOUND</span>
+        <h2 class="step-title">Welcome back, {{ existingProfile?.name || 'Explorer' }}!</h2>
+        <p class="step-desc">
+          We found your saved Career Level Up draft.
+        </p>
+
+        <div class="journey-stats-summary glass-panel">
+          <div class="summary-stat-item">
+            <span class="stat-number text-success">{{ completedMilestonesCount }}</span>
+            <span class="stat-text">Completed Levels</span>
+          </div>
+          <div class="summary-stat-divider"></div>
+          <div class="summary-stat-item">
+            <span class="stat-number text-warning">{{ pendingMilestonesCount }}</span>
+            <span class="stat-text">Pending Levels</span>
+          </div>
+        </div>
+
+        <div class="welcome-actions">
+          <button type="button" class="btn-level-up w-full" (click)="continueExistingJourney()">
+            <span>⚡ Continue Journey</span>
+          </button>
+          
+          <button type="button" class="btn-secondary-action w-full" (click)="startOverConfirmed()">
+            <span>🔄 Start Over (Reset Draft)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Detection State: Existing Complete Profile -->
+      <div *ngIf="mobileStatus === 'existing_complete'" class="welcome-back-card text-center">
+        <div class="welcome-icon">🏆</div>
+        <span class="step-badge">CARD READY</span>
+        <h2 class="step-title">Welcome back, {{ existingProfile?.name }}!</h2>
+        <p class="step-desc">
+          You already have an active Career Level Up card.
+        </p>
+
+        <div class="welcome-actions">
+          <button type="button" class="btn-level-up w-full" (click)="viewExistingCard()">
+            <span>👁️ View My Career Card</span>
+          </button>
+
+          <button type="button" class="btn-secondary-action w-full" (click)="continueExistingJourney()">
+            <span>✏️ Update Journey & Milestones</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- WIZARD FORM (STEPS 1 TO 4)                     -->
+    <!-- ============================================== -->
+    <form *ngIf="currentStep > 0" [formGroup]="careerForm" (ngSubmit)="onSubmit()">
+
+      <!-- ============================================== -->
+      <!-- STEP 1: ABOUT YOU & USER TYPE                  -->
+      <!-- ============================================== -->
+      <section *ngIf="currentStep === 1" class="step-section glass-panel-glow">
+        <div class="step-header">
+          <span class="step-badge">STAGE 01</span>
+          <h2 class="step-title">Who are you?</h2>
+          <p class="step-desc">Select your persona so we can tailor milestone suggestions for your journey.</p>
+        </div>
+
+        <!-- In-Step CV Upload Banner -->
+        <div class="instep-cv-banner glass-panel">
+          <div class="instep-cv-text">
+            <span class="sparkle-icon">📄</span>
+            <div>
+              <strong>Have a CV or Resume ready?</strong>
+              <p>Auto-fill all your milestones and abilities in 1 second.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary-action btn-sm-upload" (click)="cvFileInput1.click()">
+            <span>Upload CV</span>
+          </button>
+          <input
+            #cvFileInput1
+            type="file"
+            accept=".pdf,.docx,.doc,.txt,.md,.json"
+            class="hidden-file-input"
+            (change)="onCvFileSelected($event)"
+          />
+        </div>
+
+        <!-- Persona Cards -->
+        <div class="persona-grid">
+          <label
+            *ngFor="let opt of userTypeOptions"
+            class="persona-card"
+            [class.selected]="careerForm.get('userType')?.value === opt.value"
+          >
+            <input type="radio" formControlName="userType" [value]="opt.value" class="hidden-radio" />
+            <span class="persona-icon">{{ opt.icon }}</span>
+            <div class="persona-info">
+              <span class="persona-name">{{ opt.label }}</span>
+              <span class="persona-desc">{{ opt.desc }}</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Name Input -->
+        <div class="custom-input-group">
+          <label for="nameInput">Your Full Name *</label>
+          <input
+            id="nameInput"
+            type="text"
+            formControlName="name"
+            placeholder="e.g. Masud Parvej"
+            autocomplete="name"
+            maxlength="80"
+          />
+          <div *ngIf="careerForm.get('name')?.invalid && careerForm.get('name')?.touched" class="input-error">
+            <span *ngIf="careerForm.get('name')?.errors?.['required']">Please enter your name.</span>
+            <span *ngIf="careerForm.get('name')?.errors?.['minlength']">Name must be at least 2 characters.</span>
+          </div>
+        </div>
+
+        <!-- Headline Input (Optional) -->
+        <div class="custom-input-group">
+          <div class="label-with-counter">
+            <label for="headlineInput">Headline / Current Title (Optional)</label>
+            <span class="char-counter">Optional</span>
+          </div>
+          <input
+            id="headlineInput"
+            type="text"
+            formControlName="headline"
+            placeholder="e.g. Senior Software Developer, MCA Student, Founder of DoclyM"
+            maxlength="100"
+          />
+        </div>
+
+        <div class="action-footer">
+          <button type="button" class="btn-level-up" (click)="goToStep(2)">
+            <span>Continue to Journey</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- STEP 2: MILESTONES / CAREER JOURNEY            -->
+      <!-- ============================================== -->
+      <section *ngIf="currentStep === 2" class="step-section">
+        <div class="step-header text-center">
+          <span class="step-badge">STAGE 02</span>
+          <h2 class="step-title">Your Journey Milestones</h2>
+          <p class="step-desc">Add 1 to 20 key milestones. Every milestone will unlock as a distinct level on your card.</p>
+        </div>
+
+        <!-- Quick Milestone Suggestions Chips -->
+        <div class="suggestions-box glass-panel">
+          <span class="suggestions-title">💡 Quick Suggestions (Click to add):</span>
+          <div class="suggestion-chips">
+            <button
+              *ngFor="let sug of milestoneSuggestions"
+              type="button"
+              class="chip-btn"
+              (click)="addSuggestedMilestone(sug)"
+              [disabled]="milestones.length >= 20"
+            >
+              <span>+ {{ sug }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div formArrayName="milestones" class="levels-container">
+          <div
+            *ngFor="let m of milestones.controls; let i = index"
+            [formGroupName]="i"
+            class="level-form-card glass-panel"
+          >
+            <div class="level-card-header">
+              <div class="level-header-left">
+                <span class="level-badge">LEVEL {{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
+                <span *ngIf="isMilestoneComplete(i)" class="current-level-tag status-complete">✓ COMPLETE</span>
+                <span *ngIf="!isMilestoneComplete(i)" class="current-level-tag status-pending">⚡ PENDING</span>
+              </div>
+              <button
+                *ngIf="milestones.length > 1"
+                type="button"
+                class="btn-remove-level"
+                (click)="removeMilestone(i)"
+                title="Remove Milestone"
+                aria-label="Remove this milestone"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                <span>Remove</span>
+              </button>
+            </div>
+
+            <!-- Milestone Title -->
+            <div class="custom-input-group">
+              <label [for]="'title-' + i">Milestone Title *</label>
+              <input
+                [id]="'title-' + i"
+                type="text"
+                formControlName="title"
+                placeholder="e.g. Joined Vedira Solutions, Built First Mobile App, Won Hackathon"
+                maxlength="100"
+              />
+              <div *ngIf="m.get('title')?.invalid && m.get('title')?.touched" class="input-error">
+                Milestone title is required (min 2 chars).
+              </div>
+            </div>
+
+            <div class="form-row grid-3">
+              <!-- Organization (Optional) -->
+              <div class="custom-input-group">
+                <label [for]="'org-' + i">Organization / School (Optional)</label>
+                <input
+                  [id]="'org-' + i"
+                  type="text"
+                  formControlName="organization"
+                  placeholder="e.g. Google, Vedira, ABC School, Self"
+                  maxlength="100"
+                />
+              </div>
+
+              <!-- Year -->
+              <div class="custom-input-group">
+                <label [for]="'year-' + i">Year *</label>
+                <select [id]="'year-' + i" formControlName="year">
+                  <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+                </select>
+              </div>
+
+              <!-- Category -->
+              <div class="custom-input-group">
+                <label [for]="'category-' + i">Category *</label>
+                <select [id]="'category-' + i" formControlName="category">
+                  <option *ngFor="let cat of categories" [value]="cat.value">
+                    {{ cat.icon }} {{ cat.label }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="custom-input-group">
+              <div class="label-with-counter">
+                <label [for]="'desc-' + i">Milestone Description *</label>
+                <span class="char-counter">{{ (m.get('description')?.value?.length || 0) }}/200</span>
+              </div>
+              <textarea
+                [id]="'desc-' + i"
+                formControlName="description"
+                rows="2"
+                placeholder="What did you achieve, learn, or build? (e.g. Led frontend architecture reducing bundle size by 40%)"
+                maxlength="200"
+              ></textarea>
+              <div *ngIf="m.get('description')?.invalid && m.get('description')?.touched" class="input-error">
+                Please add a brief description (max 200 chars).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Milestone Button -->
+        <div class="add-level-row">
+          <button
+            type="button"
+            class="btn-secondary-action btn-add-level"
+            (click)="addMilestone()"
+            [disabled]="milestones.length >= 20"
+          >
+            <span class="plus-icon">+</span>
+            <span>Add another milestone ({{ milestones.length }}/20)</span>
+          </button>
+        </div>
+
+        <div class="form-nav-row">
+          <button type="button" class="btn-secondary-action" (click)="goToStep(1)">
+            ← Back
+          </button>
+          <button type="button" class="btn-level-up" (click)="goToStep(3)">
+            <span>Continue to Skills</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- STEP 3: SKILLS & ABILITIES UNLOCKED            -->
+      <!-- ============================================== -->
+      <section *ngIf="currentStep === 3" class="step-section glass-panel-glow">
+        <div class="step-header text-center">
+          <span class="step-badge">STAGE 03</span>
+          <h2 class="step-title">Abilities Unlocked</h2>
+          <p class="step-desc">Add 3 to 15 core skills, tools, and superpowers that define your progression.</p>
+        </div>
+
+        <!-- Tag Input Area -->
+        <div class="skills-tag-input-area">
+          <div class="tag-input-row">
+            <input
+              type="text"
+              [(ngModel)]="newSkillInput"
+              [ngModelOptions]="{standalone: true}"
+              (keyup.enter)="addSkill()"
+              placeholder="Type a skill & press Enter (e.g. Ionic, Leadership, Product Strategy)"
+              maxlength="40"
+              [disabled]="skillsList.length >= 15"
+            />
+            <button type="button" class="btn-secondary-action btn-add-tag" (click)="addSkill()" [disabled]="!newSkillInput.trim() || skillsList.length >= 15">
+              + Add
+            </button>
+          </div>
+
+          <div class="skills-counter-row">
+            <span [class.text-danger]="skillsList.length < 3">
+              {{ skillsList.length }}/15 skills added (minimum 3 required)
+            </span>
+          </div>
+
+          <!-- Current Active Tags -->
+          <div class="active-tags-grid">
+            <div *ngFor="let s of skillsList; let sIdx = index" class="skill-tag-pill">
+              <span>⚡ {{ s }}</span>
+              <button type="button" class="btn-remove-tag" (click)="removeSkill(sIdx)" title="Remove">×</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popular Skills Quick Add -->
+        <div class="popular-skills-section">
+          <span class="popular-label">Popular abilities to add:</span>
+          <div class="popular-chips">
+            <button
+              *ngFor="let ps of popularSkills"
+              type="button"
+              class="chip-btn"
+              (click)="addSkill(ps)"
+              [disabled]="skillsList.includes(ps) || skillsList.length >= 15"
+            >
+              <span>+ {{ ps }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-nav-row">
+          <button type="button" class="btn-secondary-action" (click)="goToStep(2)">
+            ← Back
+          </button>
+          <button type="button" class="btn-level-up" (click)="goToStep(4)" [disabled]="skillsList.length < 3">
+            <span>Review Career Card</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- STEP 4: REVIEW & GENERATE CARD                 -->
+      <!-- ============================================== -->
+      <section *ngIf="currentStep === 4" class="step-section">
+        <div class="step-header text-center">
+          <span class="step-badge">STAGE 04</span>
+          <h2 class="step-title">Review your journey</h2>
+          <p class="step-desc">Confirm your milestones and abilities before forging your high-res 1080×1920 progression card.</p>
+        </div>
+
+        <div class="review-preview-panel glass-panel-glow">
+          <div class="review-top">
+            <div class="review-avatar">⚔️</div>
+            <div>
+              <h3 class="review-user-name">{{ careerForm.get('name')?.value }}</h3>
+              <p *ngIf="careerForm.get('headline')?.value" class="review-user-headline">
+                {{ careerForm.get('headline')?.value }}
+              </p>
+              <p class="review-user-subtitle">
+                {{ selectedUserType | uppercase }} • {{ completedMilestonesCount }} LEVELS COMPLETED
+              </p>
+            </div>
+          </div>
+
+          <!-- Timeline Summary -->
+          <div class="review-timeline">
+            <div *ngFor="let item of milestones.value; let idx = index" class="review-item">
+              <div class="review-node"></div>
+              <div class="review-body">
+                <div class="review-item-header">
+                  <span class="level-badge">LEVEL {{ (idx + 1) < 10 ? '0' + (idx + 1) : (idx + 1) }}</span>
+                  <span class="review-years">{{ item.year }}</span>
+                </div>
+                <h4 class="review-role">{{ item.title }}</h4>
+                <p *ngIf="item.organization" class="review-company">{{ item.organization }}</p>
+                <p class="review-achievement">✓ {{ item.description }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Abilities -->
+          <div class="review-abilities-box">
+            <div class="abilities-title">ABILITIES UNLOCKED</div>
+            <div class="ability-tags">
+              <span *ngFor="let s of skillsList" class="ability-pill">
+                ⚡ {{ s }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Featured Projects -->
+          <div *ngIf="projectsList && projectsList.length > 0" class="review-projects-box">
+            <div class="projects-box-header">
+              <div class="abilities-title">FEATURED PROJECTS & PORTFOLIO ({{ projectsList.length }})</div>
+              <button type="button" class="btn-add-proj-inline" (click)="addProject()">+ Add Project</button>
+            </div>
+            <div class="review-projects-grid">
+              <div *ngFor="let p of projectsList; let pIdx = index" class="review-project-card">
+                <div class="proj-card-top">
+                  <span class="proj-name">🚀 {{ p.name }}</span>
+                  <button type="button" class="btn-remove-proj" (click)="removeProject(pIdx)" title="Remove project">×</button>
+                </div>
+                <p class="proj-desc">{{ p.description }}</p>
+                <div *ngIf="p.techStack && p.techStack.length > 0" class="proj-stack-chips">
+                  <span *ngFor="let t of p.techStack" class="stack-tag">{{ t }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-nav-row review-actions">
+          <div class="review-nav-left">
+            <button type="button" class="btn-secondary-action" (click)="goToStep(1)" [disabled]="isSubmitting">
+              ✏️ Edit Profile
+            </button>
+            <button type="button" class="btn-secondary-action" (click)="goToStep(2)" [disabled]="isSubmitting">
+              ✏️ Edit Journey
+            </button>
+            <button type="button" class="btn-secondary-action" (click)="goToStep(3)" [disabled]="isSubmitting">
+              ✏️ Edit Skills
+            </button>
+          </div>
+
+          <button type="submit" class="btn-level-up" [disabled]="isSubmitting || careerForm.invalid || skillsList.length < 3 || completedMilestonesCount < 1">
+            <span *ngIf="!isSubmitting">⚡ Generate My Career Card</span>
+            <span *ngIf="isSubmitting" class="submitting-state">
+              <span class="spinner-inline"></span>
+              <span>Leveling Up...</span>
+            </span>
+          </button>
+        </div>
+      </section>
+    </form>
+  </div>
+</ion-content>
